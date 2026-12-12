@@ -2,7 +2,7 @@
 
 This file is the agent-facing contract for the `docs/` directory itself: what
 lives here, who owns each file, and when an agent touching `src/`,
-`manuscript/`, or the mission protocol must also touch `docs/`. It complements
+`docs/manuscript/`, or the mission protocol must also touch `docs/`. It complements
 — it does not replace — the package-root `AGENTS.md`, which is the
 authoritative scope/quality-gate contract for the whole package.
 
@@ -25,7 +25,7 @@ change) adds a module to `src/`, that module is not "done" until:
 
 1. `architecture.md` names it, in the layer it actually belongs to, with what
    it computes.
-2. `manuscript/layer_contract.yaml` lists it under the correct layer
+2. `docs/manuscript/layer_contract.yaml` lists it under the correct layer
    (`domain`, `adapter`, `presentation`, or `orchestrators`).
 3. The package-root `README.md` module table and `AGENTS.md` module count
    mention it.
@@ -49,7 +49,7 @@ forward a number you have not just measured in this environment.
 
 * Package-root guardrails (scope, publishing, no mocks, protocol stability):
   `../AGENTS.md`.
-* Manuscript token/figure protocol: `../manuscript/AGENTS.md`.
+* Manuscript token/figure protocol: `manuscript/AGENTS.md`.
 * Fleet-level rules this package must satisfy: the BOND fleet scope document
   (`bond-private/SCOPE.md` in the package family) §5 (Quality Bar) and §7
   (Verification).

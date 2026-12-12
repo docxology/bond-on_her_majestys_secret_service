@@ -70,7 +70,7 @@ Plus the thin protocol adapter:
 src/on_her_majestys_secret_service/   importable package (domain + mission)
 scripts/                               thin mission-phase CLIs
 tests/                                 real-data, mock-free test suite
-manuscript/                            config + sections + layer contract
+docs/manuscript/                            config + sections + layer contract
 docs/                                  agent instructions, architecture, testing
 ```
 
@@ -98,7 +98,8 @@ uv run python scripts/z_generate_manuscript_variables.py   # hydrate tokens
 ```
 
 Published at `github.com/docxology/bond-on_her_majestys_secret_service` (the
-`origin` remote). The `bond-api` protocol it consumes is recorded inside this
+`origin` remote). The documentation index is
+[`docs/README.md`](docs/README.md). The `bond-api` protocol it consumes is recorded inside this
 repository at `vendor/bond-api`, so `uv sync --extra dev` resolves the
 dependency from the clone itself, with no sibling checkout and no separate
 install step.
