@@ -91,7 +91,7 @@ class TestResolveTree:
         variables = generate_variables(require_outputs=False)
         resolved_dir, names = resolve_manuscript_tree(
             variables,
-            manuscript_dir=PACKAGE_ROOT / "manuscript",
+            manuscript_dir=PACKAGE_ROOT / "docs" / "manuscript",
             output_dir=out,
             strict=False,
         )
@@ -120,7 +120,7 @@ class TestLiveCrossReference:
 
     def test_all_manuscript_tokens_are_generated(self) -> None:
         variables = generate_variables()
-        manuscript_dir = PACKAGE_ROOT / "manuscript"
+        manuscript_dir = PACKAGE_ROOT / "docs" / "manuscript"
         tokens: set[str] = set()
         for source in manuscript_dir.glob("[0-9][0-9]_*.md"):
             text = source.read_text(encoding="utf-8")
@@ -168,7 +168,7 @@ class TestRegenerationDeterminism:
     def test_resolved_manuscript_tree_is_byte_identical_across_runs(
         self, tmp_path
     ) -> None:
-        manuscript_dir = PACKAGE_ROOT / "manuscript"
+        manuscript_dir = PACKAGE_ROOT / "docs" / "manuscript"
 
         def render(target):
             resolve_manuscript_tree(

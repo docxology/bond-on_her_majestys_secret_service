@@ -34,7 +34,7 @@ no mock framework anywhere. The approach:
 ## Manuscript gates
 
 * `test_manuscript_variables.py` — a **live cross-reference**: every
-  `{{TOKEN}}` in `manuscript/[0-9]*.md` must be produced by
+  `{{TOKEN}}` in `docs/manuscript/[0-9]*.md` must be produced by
   `generate_variables()`. Strict resolution forbids leftover `{{TOKEN}}`.
 
 ## Scripts & figures

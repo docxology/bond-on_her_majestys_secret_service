@@ -31,7 +31,7 @@ expected_outputs:
     - "output/data/piz_gloria_outcome.json"
     - "output/data/manuscript_variables.json"
   manuscript:
-    - "manuscript/config.yaml -> {{TOKEN}} hydration"
+    - "docs/manuscript/config.yaml -> {{TOKEN}} hydration"
 
 conditions_fixed:
   seed: 7
