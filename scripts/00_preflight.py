@@ -2,7 +2,7 @@
 # ruff: noqa: N999
 # The numbered name `00_preflight` is the documented phase interface (AGENTS.md,
 # README.md and the skill); renaming the file would break the documented
-# invocation, so the name is kept and the finding is ignored here.
+# invocation.
 """Thin orchestrator: PIZ GLORIA preflight / environment verification.
 
 Usage:
@@ -23,12 +23,16 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-import bond_api
-
-from on_her_majestys_secret_service.mission import CODENAME, FILM, MissionProvider
-
 
 def main() -> int:
+    import bond_api
+
+    from on_her_majestys_secret_service.mission import (
+        CODENAME,
+        FILM,
+        MissionProvider,
+    )
+
     provider = MissionProvider()
     brief = provider.brief()
     print(f"Film: {FILM} · codename {CODENAME}")

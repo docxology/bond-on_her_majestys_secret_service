@@ -234,36 +234,74 @@ def ground_level_concentration(
     return point_concentration(x, y, receptor_height, scenario, elevation=elevation)
 
 
-def peak_ground_concentration(scenario: PlumeScenario) -> tuple[float, float]:
+def peak_ground_concentration(
+    scenario: PlumeScenario, *, max_distance: float | None = None
+) -> tuple[float, float]:
     """Ground-level centerline peak: ``(downwind distance [m], concentration
     [kg/m^3])`` where the ground-level centerline concentration is maximized.
 
-    A line search over ``x`` locates the maximum of the centerline profile;
-    for an elevated source the peak lies where vertical spread ``sig_z`` is on
-    the order of the release height. Returns a deterministic result.
+    A logarithmically spaced search locates the maximum of the centerline
+    profile, followed by golden-section refinement. When ``max_distance`` is
+    omitted the upper bound expands until the peak is bracketed; callers may
+    provide an explicit limit for a bounded search. Returns a deterministic
+    result.
     """
-    # Brute-force scan over a fine grid followed by one parabolic refinement.
-    best_x, best_c = 0.0, 0.0
-    samples = 2000
-    for i in range(samples + 1):
-        x = 5.0 + i * (5000.0 / samples)
-        c = centerline_concentration(x, scenario)
-        if c > best_c:
-            best_c, best_x = c, x
-    if best_x <= 5.0 or best_x >= 5005.0:
-        return best_x, best_c
-    # One-point parabolic refinement around the discrete max.
-    x0, x1, x2 = best_x - 2.5, best_x, best_x + 2.5
-    c0, c1, c2 = (
-        centerline_concentration(x0, scenario),
-        centerline_concentration(x1, scenario),
-        centerline_concentration(x2, scenario),
+    if max_distance is not None and max_distance <= 0:
+        raise ValueError(f"max_distance must be > 0, got {max_distance}")
+
+    samples = 512
+    x_min = 5.0
+    x_max = (
+        max_distance
+        if max_distance is not None
+        else max(5000.0, 200.0 * max(scenario.release_height, 1.0))
     )
-    denom = 2.0 * (c0 - 2.0 * c1 + c2)
-    if abs(denom) > 1e-30:
-        refined = x1 - (c2 - c0) / denom * 2.5
-        if 0 < refined < 10000:
-            best_x, best_c = refined, centerline_concentration(refined, scenario)
+    if x_min >= x_max:
+        x_min = x_max * 1e-3
+
+    best_x, best_c, best_i = 0.0, 0.0, -1
+    xs: list[float] = []
+    for _ in range(20):
+        log_min = math.log(x_min)
+        log_max = math.log(x_max)
+        xs = [
+            math.exp(log_min + (log_max - log_min) * i / samples)
+            for i in range(samples + 1)
+        ]
+        best_x, best_c, best_i = 0.0, 0.0, -1
+        for i, x in enumerate(xs):
+            c = centerline_concentration(x, scenario)
+            if c > best_c:
+                best_x, best_c, best_i = x, c, i
+        if max_distance is None and best_i >= samples - 2:
+            x_max *= 2.0
+            continue
+        break
+
+    if best_c <= 0.0 or best_i <= 0 or best_i >= samples:
+        return best_x, best_c
+
+    lower = math.log(xs[best_i - 1])
+    upper = math.log(xs[best_i + 1])
+    inverse_phi = (math.sqrt(5.0) - 1.0) / 2.0
+    c = upper - inverse_phi * (upper - lower)
+    d = lower + inverse_phi * (upper - lower)
+    for _ in range(64):
+        c_value = centerline_concentration(math.exp(c), scenario)
+        d_value = centerline_concentration(math.exp(d), scenario)
+        if c_value < d_value:
+            lower = c
+            c = d
+            d = lower + inverse_phi * (upper - lower)
+        else:
+            upper = d
+            d = c
+            c = upper - inverse_phi * (upper - lower)
+
+    refined_x = math.exp(0.5 * (lower + upper))
+    refined_c = centerline_concentration(refined_x, scenario)
+    if refined_c >= best_c:
+        return refined_x, refined_c
     return best_x, best_c
 
 

@@ -194,6 +194,18 @@ class TestConcentration:
         s = _scenario()
         assert peak_ground_concentration(s) == peak_ground_concentration(s)
 
+    def test_peak_searches_beyond_five_kilometres(self) -> None:
+        s = PlumeScenario(0.05, 4.0, release_height=2000.0, stability="D")
+        x, c = peak_ground_concentration(s)
+        assert x > 5005.0
+        assert c > 0.0
+        assert c >= centerline_concentration(x * 0.95, s)
+        assert c >= centerline_concentration(x * 1.05, s)
+
+    def test_peak_rejects_non_positive_search_limit(self) -> None:
+        with pytest.raises(ValueError):
+            peak_ground_concentration(_scenario(), max_distance=0.0)
+
 
 class TestDownwindAxis:
     def test_profile_lengths(self) -> None:

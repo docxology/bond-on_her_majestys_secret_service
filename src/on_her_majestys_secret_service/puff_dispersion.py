@@ -134,9 +134,9 @@ def puff_field_time_series(
 
     times: list[float] = []
     concentrations: list[float] = []
-    n = round((t_end - t_start) / dt)
+    n = math.floor((t_end - t_start) / dt + 1e-12)
     for k in range(n + 1):
-        t_obs = t_start + k * dt
+        t_obs = min(t_start + k * dt, t_end)
         total = 0.0
         # Sum every puff emitted up to this observation time.
         for j in range(k + 1):

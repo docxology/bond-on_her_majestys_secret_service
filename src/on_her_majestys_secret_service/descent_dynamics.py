@@ -218,12 +218,13 @@ def descent_simulation(
         waypoint_index += 1
 
     max_speed = max(speeds)
+    traversed_distance = min(max(s_pos, 0.0), float(distances[-1]))
     return {
         "time": times,
         "distance": dists,
         "speed": speeds,
         "total_time_s": round(t, 3),
-        "total_distance_m": round(float(distances[-1]), 3),
+        "total_distance_m": round(traversed_distance, 3),
         "max_speed_m_s": round(float(max_speed), 3),
         "final_speed_m_s": round(float(speed), 3),
         "waypoint_speeds": waypoint_speeds,

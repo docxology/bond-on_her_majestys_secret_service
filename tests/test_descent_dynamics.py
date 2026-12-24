@@ -120,6 +120,13 @@ class TestDescentSimulation:
         # A tiny step cap on a long track leaves the descent incomplete.
         sim = descent_simulation(canonical_bobsleigh_track(), dt=1.0, max_steps=2)
         assert sim["completed"] is False
+        assert sim["total_distance_m"] == pytest.approx(sim["distance"][-1], abs=1e-3)
+
+    def test_incomplete_run_reports_traversed_distance(self) -> None:
+        sim = descent_simulation([(0.0, 0.0, 10.0), (100.0, 0.0, 0.0)], max_steps=1)
+        assert sim["completed"] is False
+        assert sim["distance"][-1] == 0.0
+        assert sim["total_distance_m"] == 0.0
 
     def test_descent_over_waypoints(self) -> None:
         waypoints = [[0.0, 0.0, 500.0], [100.0, 0.0, 400.0], [200.0, 0.0, 300.0]]

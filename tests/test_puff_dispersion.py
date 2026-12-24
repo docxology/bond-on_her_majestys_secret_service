@@ -146,6 +146,19 @@ class TestPuffField:
         with pytest.raises(ValueError):
             puff_field_time_series(_scenario(), 2000.0, 0.0, -1.0)
 
+    def test_non_multiple_interval_stays_within_t_end(self) -> None:
+        series = puff_field_time_series(
+            _scenario(), 2000.0, 0.0, 1.5, t_start=0.0, t_end=1.0, dt=0.6
+        )
+        assert series["time"] == [0.0, 0.6]
+        assert all(t <= 1.0 for t in series["time"])
+
+    def test_exact_endpoint_is_preserved(self) -> None:
+        series = puff_field_time_series(
+            _scenario(), 2000.0, 0.0, 1.5, t_start=0.0, t_end=1.2, dt=0.6
+        )
+        assert series["time"] == [0.0, 0.6, 1.2]
+
     def test_deterministic(self) -> None:
         assert _series()["concentration"] == _series()["concentration"]
 

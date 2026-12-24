@@ -22,13 +22,13 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from on_her_majestys_secret_service.manuscript_variables import (
-    generate_variables,
-    resolve_manuscript_tree,
-)
-
 
 def main() -> int:
+    from on_her_majestys_secret_service.manuscript_variables import (
+        generate_variables,
+        resolve_manuscript_tree,
+    )
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--allow-draft",
