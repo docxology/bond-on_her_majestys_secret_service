@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -142,6 +145,35 @@ class TestDiscovery:
         src = str(Path(__file__).resolve().parents[1] / "src")
         provider = load_provider(FILM, search_paths=[src])
         assert provider.film == FILM
+
+    def test_package_exposes_lazy_provider(self) -> None:
+        from on_her_majestys_secret_service import MissionProvider as LazyProvider
+
+        assert LazyProvider is MissionProvider
+
+    def test_domain_modules_import_without_bond_api(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        modules = (
+            "alpine_routes",
+            "cover_identity",
+            "descent_dynamics",
+            "dispersion_model",
+            "identity_timeline",
+            "puff_dispersion",
+        )
+        imports = "\n".join(
+            f"import on_her_majestys_secret_service.{module}" for module in modules
+        )
+        env = os.environ.copy()
+        env["PYTHONPATH"] = str(root / "src")
+        result = subprocess.run(
+            [sys.executable, "-S", "-c", imports],
+            capture_output=True,
+            text=True,
+            check=False,
+            env=env,
+        )
+        assert result.returncode == 0, result.stderr
 
 
 class TestGadgets:
