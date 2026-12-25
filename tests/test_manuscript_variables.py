@@ -58,6 +58,7 @@ class TestGenerateVariables:
             "PIZ_TRACK_SAFE",
             "PIZ_BRAY_SCORE",
             "PIZ_BRAY_VERDICT",
+            "PIZ_BRAY_TOP_CONTRIBUTOR",
             "PIZ_TIMELINE_COVERAGE",
             "PIZ_TIMELINE_CONFLICTS",
             "PIZ_TIMELINE_VERDICT",
@@ -72,6 +73,7 @@ class TestGenerateVariables:
         assert variables["PIZ_ISOPLETH_REACH_M"] != "N/A"
         assert variables["PIZ_ROUTE_SAFE"] in {"safe", "unsafe"}
         assert variables["PIZ_BRAY_VERDICT"] in {"low", "medium", "high", "critical"}
+        assert variables["PIZ_BRAY_TOP_CONTRIBUTOR"] == "linguistic fit"
 
     def test_draft_mode_allows_na(self, tmp_path: Path) -> None:
         variables = generate_variables(require_outputs=False)
@@ -113,6 +115,30 @@ class TestResolveTree:
                 output_dir=tmp_path / "o",
                 strict=True,
             )
+
+    def test_figure_paths_are_rewritten_for_hydrated_directory(
+        self, tmp_path: Path
+    ) -> None:
+        variables = generate_variables(require_outputs=False)
+        resolved_dir, _ = resolve_manuscript_tree(
+            variables,
+            manuscript_dir=PACKAGE_ROOT / "docs" / "manuscript",
+            output_dir=tmp_path / "output" / "manuscript",
+            strict=False,
+        )
+        source = (PACKAGE_ROOT / "docs" / "manuscript" / "03_results.md").read_text(
+            encoding="utf-8"
+        )
+        hydrated = (resolved_dir / "03_results.md").read_text(encoding="utf-8")
+        for figure in (
+            "aerosol_plume.png",
+            "puff_footprint.png",
+            "route_profile.png",
+            "descent_profile.png",
+        ):
+            assert f"](../../output/figures/{figure})" in source
+            assert f"](../figures/{figure})" in hydrated
+        assert "../../output/figures/" not in hydrated
 
 
 class TestLiveCrossReference:

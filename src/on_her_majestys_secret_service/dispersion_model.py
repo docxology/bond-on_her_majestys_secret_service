@@ -241,16 +241,25 @@ def peak_ground_concentration(
     [kg/m^3])`` where the ground-level centerline concentration is maximized.
 
     A logarithmically spaced search locates the maximum of the centerline
-    profile, followed by golden-section refinement. When ``max_distance`` is
-    omitted the upper bound expands until the peak is bracketed; callers may
-    provide an explicit limit for a bounded search. Returns a deterministic
-    result.
+    profile, followed by golden-section refinement. The lower bound scales
+    with release height so low releases are not clipped at an arbitrary
+    boundary. When ``max_distance`` is omitted the upper bound expands until
+    the peak is bracketed; callers may provide an explicit limit for a bounded
+    search. Returns a deterministic result.
+
+    Raises:
+        ValueError: if ``release_height`` is not positive or ``max_distance``
+            is non-positive.
     """
+    if scenario.release_height <= 0.0:
+        raise ValueError(
+            f"release_height must be > 0 for peak search, got {scenario.release_height}"
+        )
     if max_distance is not None and max_distance <= 0:
         raise ValueError(f"max_distance must be > 0, got {max_distance}")
 
     samples = 512
-    x_min = 5.0
+    x_min = min(5.0, max(1e-3, 0.05 * scenario.release_height))
     x_max = (
         max_distance
         if max_distance is not None
