@@ -141,7 +141,6 @@ def classify_segment(
     b: RoutePoint,
     *,
     curvature: RoutePoint | None = None,
-    context: RoutePoint | None = None,
     max_curvature: float = 0.25,
 ) -> SafetyVerdict:
     """Classify the segment ``a -> b`` against grade and curvature gates.
@@ -149,21 +148,15 @@ def classify_segment(
     Args:
         a: start waypoint.
         b: end waypoint.
-        curvature: optional third waypoint used to compute the curvature (as
-            ``b`` in a ``(a, curvature, b)`` triple would be ``(prev, b, next)``;
-            pass the *next* waypoint ``c`` to measure the turn at ``b``).
-        context: optional second neighbour for the curvature triple; ignored
-            unless ``curvature`` is also given.
+        curvature: optional next waypoint; when supplied, the turn at ``b`` is
+            measured from the adjacent triple ``(a, b, curvature)``.
         max_curvature: curvature cap [1/m]; exceeding it fails the safety gate.
 
     Returns:
         A :class:`SafetyVerdict` for the segment.
     """
     grade = slope_angle(a, b)
-    curv = 0.0
-    if curvature is not None:
-        curve_a = context if context is not None else a
-        curv = track_curvature(curve_a, b, curvature)
+    curv = track_curvature(a, b, curvature) if curvature is not None else 0.0
     if grade >= GRADE_UNSAFE:
         grade_level = "unsafe"
     elif grade >= GRADE_SAFE:
@@ -212,10 +205,7 @@ def route_safety_report(
     for i in range(len(points) - 1):
         a, b = points[i], points[i + 1]
         next_p = points[i + 2] if i + 2 < len(points) else None
-        prev = points[i - 1] if i > 0 else None
-        verdict = classify_segment(
-            a, b, curvature=next_p, context=prev, max_curvature=max_curvature
-        )
+        verdict = classify_segment(a, b, curvature=next_p, max_curvature=max_curvature)
         max_grade = max(max_grade, verdict.grade_deg)
         max_curv = max(max_curv, verdict.curvature)
         if not verdict.safe:
@@ -260,6 +250,7 @@ def plan_safe_route(
     start: tuple[int, int],
     goal: tuple[int, int],
     max_slope: float = GRADE_MARGINAL - 5.0,
+    max_curvature: float = 0.25,
     grid: int = 40,
     elevation_func=None,
 ) -> dict[str, object]:
@@ -274,6 +265,7 @@ def plan_safe_route(
         start: ``(row, col)`` grid coordinates of the start.
         goal: ``(row, col)`` grid coordinates of the goal.
         max_slope: maximum acceptable step grade in degrees (safety gate).
+        max_curvature: curvature cap [1/m] for the reconstructed route.
         grid: number of cells along one axis.
         elevation_func: callable ``(easting, northing) -> elevation``; defaults
             to :func:`alpine_elevation`.
@@ -349,7 +341,10 @@ def plan_safe_route(
         [p.easting, p.northing, p.elevation] for p in (point(r, c) for r, c in cells)
     ]
     safety = cast(
-        "dict[str, Any]", route_safety_report([point(r, c) for r, c in cells])
+        "dict[str, Any]",
+        route_safety_report(
+            [point(r, c) for r, c in cells], max_curvature=max_curvature
+        ),
     )
     return {
         "found": True,

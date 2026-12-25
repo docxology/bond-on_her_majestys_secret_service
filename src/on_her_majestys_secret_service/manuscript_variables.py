@@ -30,6 +30,8 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml"
 
 _TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
+_SOURCE_FIGURE_PREFIX = "](../../output/figures/"
+_HYDRATED_FIGURE_PREFIX = "](../figures/"
 
 
 def load_manuscript_config(config_path: str | Path | None = None) -> dict[str, Any]:
@@ -108,6 +110,7 @@ def generate_variables(
         route_safe = "safe" if alpine["route_safe"] else "unsafe"
         bray_score = f"{cover['bray_score']:.3f}"
         bray_verdict = cover["bray_verdict"]
+        bray_top_contributor = cover["bray_top_contributor"]
         puff_arrival = (
             "N/A"
             if puff["arrival_time_s"] is None
@@ -131,6 +134,7 @@ def generate_variables(
         route_safe = "N/A"
         bray_score = "N/A"
         bray_verdict = "N/A"
+        bray_top_contributor = "N/A"
         puff_arrival = "N/A"
         puff_peak = "N/A"
         descent_time = "N/A"
@@ -163,6 +167,7 @@ def generate_variables(
         "PIZ_TRACK_SAFE": str(track_safe),
         "PIZ_BRAY_SCORE": str(bray_score),
         "PIZ_BRAY_VERDICT": str(bray_verdict),
+        "PIZ_BRAY_TOP_CONTRIBUTOR": str(bray_top_contributor),
         "PIZ_TIMELINE_COVERAGE": str(tl_coverage),
         "PIZ_TIMELINE_CONFLICTS": str(tl_conflicts),
         "PIZ_TIMELINE_VERDICT": str(tl_verdict),
@@ -183,7 +188,9 @@ def resolve_manuscript_tree(
 
     Only ``NN_*.md`` section files are copied (not sidecars such as
     ``SYNTAX.md``). In strict mode any leftover ``{{TOKEN}}`` fails the
-    resolution so the manuscript can never render with raw braces.
+    resolution so the manuscript can never render with raw braces. Figure links
+    authored as ``../../output/figures/...`` are rewritten to ``../figures/...``
+    so they resolve from the generated ``output/manuscript/`` directory.
 
     Returns the output directory and the sorted list of resolved file names.
     """
@@ -202,6 +209,7 @@ def resolve_manuscript_tree(
         text = source.read_text(encoding="utf-8")
         for token, value in variables.items():
             text = text.replace("{{" + token + "}}", value)
+        text = text.replace(_SOURCE_FIGURE_PREFIX, _HYDRATED_FIGURE_PREFIX)
         unresolved = sorted(set(_TOKEN_RE.findall(text)))
         if unresolved and strict:
             raise ValueError(

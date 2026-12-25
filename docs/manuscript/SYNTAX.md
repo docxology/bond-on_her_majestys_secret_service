@@ -12,7 +12,7 @@ Section labels live in `{#sec:...}` headers; figure labels on the image line.
 ## Figures
 
 ```markdown
-![Ground-level centreline aerosol concentration along the plume axis.](../output/figures/aerosol_plume.png){#fig:dispersion}
+![Ground-level centreline aerosol concentration along the plume axis.](../../output/figures/aerosol_plume.png){#fig:dispersion}
 ```
 
 ## Tokens

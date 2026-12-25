@@ -163,16 +163,28 @@ class TestCanonicalTrack:
 
 class TestDescentDistance:
     def test_total_distance_matches_track_arc_length(self) -> None:
-        """Round-2 regression: the reported total descent distance must be the
-        track's true arc length, not the stepped-position overshoot.
-
-        A previous bookkeeping bug advanced the accumulated position with the
-        step-start speed but the segment remainder with the step-end speed,
-        inflating total_distance_m by ~68 m (~7 %) on the canonical track
-        (1032.6 vs 964.5 m). This test pins the metric to the geometry so the
-        bug cannot return undetected.
-        """
         track = canonical_bobsleigh_track()
         arc = sum(math.dist(a, b) for a, b in pairwise(track))
         sim = descent_simulation(track)
         assert sim["total_distance_m"] == pytest.approx(arc, rel=1e-6)
+        assert sim["distance"][-1] == pytest.approx(arc, abs=1e-3)
+        assert all(later >= earlier for earlier, later in pairwise(sim["distance"]))
+        assert max(sim["distance"]) <= arc + 1e-3
+
+    def test_coincident_waypoints_are_skipped(self) -> None:
+        track = [
+            (0.0, 0.0, 100.0),
+            (0.0, 0.0, 100.0),
+            (10.0, 0.0, 50.0),
+        ]
+        arc = sum(math.dist(a, b) for a, b in pairwise(track))
+        sim = descent_simulation(track)
+        assert sim["completed"] is True
+        assert sim["distance"][-1] == pytest.approx(arc, abs=1e-3)
+
+    def test_flat_track_stops_instead_of_exhausting_max_steps(self) -> None:
+        sim = descent_simulation(_flat_track(), max_steps=10000)
+        assert sim["completed"] is False
+        assert sim["total_time_s"] == 0.0
+        assert sim["distance"][-1] == 0.0
+        assert len(sim["time"]) < 10

@@ -202,9 +202,42 @@ class TestConcentration:
         assert c >= centerline_concentration(x * 0.95, s)
         assert c >= centerline_concentration(x * 1.05, s)
 
+    @pytest.mark.parametrize(
+        ("release_height", "expected_x"),
+        [(1.0, 3.633), (0.5, 1.817)],
+    )
+    def test_low_release_peak_matches_dense_scan(
+        self, release_height: float, expected_x: float
+    ) -> None:
+        s = PlumeScenario(0.05, 4.0, release_height=release_height, stability="A")
+        x, c = peak_ground_concentration(s)
+        assert x < 5.0
+        assert x == pytest.approx(expected_x, rel=0.01)
+        assert c >= centerline_concentration(x * 0.95, s)
+        assert c >= centerline_concentration(x * 1.05, s)
+
+        log_min, log_max = math.log(1e-3), math.log(200.0)
+        dense = [
+            (
+                math.exp(log_min + (log_max - log_min) * i / 20000),
+                centerline_concentration(
+                    math.exp(log_min + (log_max - log_min) * i / 20000), s
+                ),
+            )
+            for i in range(20001)
+        ]
+        brute_x, brute_c = max(dense, key=lambda item: item[1])
+        assert x == pytest.approx(brute_x, rel=0.01)
+        assert c == pytest.approx(brute_c, rel=0.01)
+
     def test_peak_rejects_non_positive_search_limit(self) -> None:
         with pytest.raises(ValueError):
             peak_ground_concentration(_scenario(), max_distance=0.0)
+
+    def test_peak_rejects_ground_level_release(self) -> None:
+        s = PlumeScenario(0.05, 4.0, release_height=0.0, stability="A")
+        with pytest.raises(ValueError):
+            peak_ground_concentration(s)
 
 
 class TestDownwindAxis:

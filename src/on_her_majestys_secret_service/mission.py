@@ -48,7 +48,11 @@ from on_her_majestys_secret_service.alpine_routes import (
     alpine_elevation,
     plan_safe_route,
 )
-from on_her_majestys_secret_service.cover_identity import bray_persona, cover_score
+from on_her_majestys_secret_service.cover_identity import (
+    BRAY_WEIGHTS,
+    bray_persona,
+    cover_score,
+)
 from on_her_majestys_secret_service.descent_dynamics import (
     banked_curve_max_speed,
     canonical_bobsleigh_track,
@@ -153,6 +157,10 @@ def run_scenario() -> dict[str, Any]:
     banked_max_speed = banked_curve_max_speed(float(hairpin_radius), 55.0)
 
     persona = cast(dict[str, Any], bray_persona())
+    profile = cast(dict[str, float], persona["profile"])
+    top_contributor = max(
+        profile, key=lambda attribute: profile[attribute] * BRAY_WEIGHTS[attribute]
+    )
     claims, observations = canonical_timeline()
     timeline = timeline_consistency(claims, observations)
 
@@ -192,6 +200,7 @@ def run_scenario() -> dict[str, Any]:
         "cover": {
             "bray_score": persona["score"],
             "bray_verdict": persona["verdict"],
+            "bray_top_contributor": top_contributor.replace("_", " "),
             "forensic_overlap_risk": round(
                 float(persona["profile"]["forensic_overlap"]), 6
             ),

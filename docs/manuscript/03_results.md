@@ -34,7 +34,7 @@ concentration at or above the configured threshold) reaches
 **{{PIZ_ISOPLETH_REACH_M}}** down-valley — the far edge of the exposure band,
 driven by the elevated release and valley-channeled transport.
 
-![Ground-level centreline aerosol concentration along the plume axis.](../output/figures/aerosol_plume.png){#fig:dispersion}
+![Ground-level centreline aerosol concentration along the plume axis.](../../output/figures/aerosol_plume.png){#fig:dispersion}
 
 ## Puff arrival and early warning
 
@@ -44,7 +44,7 @@ transient peak of **{{PIZ_PUFF_PEAK_CONC}}**. This is the operational
 early-warning lead: the steady plume describes the average threat, but the puff
 dynamics give the time at which a sensor would first alarm.
 
-![Puff concentration time series at the downstream receptor.](../output/figures/puff_footprint.png){#fig:puff}
+![Puff concentration time series at the downstream receptor.](../../output/figures/puff_footprint.png){#fig:puff}
 
 ## Alpine exfiltration route
 
@@ -53,7 +53,7 @@ The slope-safety-gated planner returns a **{{PIZ_ROUTE_SAFE}}** route of
 Every step of the reconstructed line respects the declared maximum slope gate
 (Figure @fig:route).
 
-![Planned route elevation profile along the reconstruction.](../output/figures/route_profile.png){#fig:route}
+![Planned route elevation profile along the reconstruction.](../../output/figures/route_profile.png){#fig:route}
 
 ## Bobsleigh descent and banked-curve clearance
 
@@ -64,13 +64,13 @@ in **{{PIZ_DESCENT_TIME_S}}**, peaking at **{{PIZ_DESCENT_MAX_SPEED_M_S}}**
 ceiling — so the line must be banked; a 55-degree bank raises the safe cornering
 speed to **{{PIZ_BANKED_MAX_SPEED_M_S}}**.
 
-![Bobsleigh descent speed profile along the canonical track.](../output/figures/descent_profile.png){#fig:descent}
+![Bobsleigh descent speed profile along the canonical track.](../../output/figures/descent_profile.png){#fig:descent}
 
 ## Cover identity
 
 The canonical *Bray* persona scores **{{PIZ_BRAY_SCORE}}**
-(**{{PIZ_BRAY_VERDICT}}** risk); the dominant exposure driver is forensic
-overlap.
+(**{{PIZ_BRAY_VERDICT}}** risk); **{{PIZ_BRAY_TOP_CONTRIBUTOR}}** is the
+largest weighted contributor.
 
 ## Timeline verification
 

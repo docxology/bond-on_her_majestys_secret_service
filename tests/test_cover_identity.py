@@ -97,10 +97,13 @@ class TestBreachScenario:
         assert result["delta"] > 0.0
 
     def test_verdict_transition_recorded(self) -> None:
-        result = breach_scenario(_clean, breached_attributes={"forensic_overlap": 1.0})
-        assert result["verdict_after"] >= result["verdict_before"] or isinstance(
-            result["verdict_after"], str
+        severity = {"low": 0, "medium": 1, "high": 2, "critical": 3}
+        result = breach_scenario(
+            _clean, breached_attributes={attribute: 1.0 for attribute in _clean}
         )
+        assert result["verdict_before"] == "low"
+        assert result["verdict_after"] == "critical"
+        assert severity[result["verdict_after"]] > severity[result["verdict_before"]]
 
     def test_no_breach_is_identity(self) -> None:
         result = breach_scenario(_clean)

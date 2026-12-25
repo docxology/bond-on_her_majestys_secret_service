@@ -150,7 +150,9 @@ def descent_simulation(
         A mapping with ``time``/``distance``/``speed`` arrays plus the summary
         ``total_time_s``, ``total_distance_m``, ``max_speed_m_s``,
         ``final_speed_m_s``, ``waypoint_speeds`` (speed at each waypoint's
-        cumulative distance) and ``completed``.
+        cumulative distance) and ``completed``. Coincident consecutive
+        waypoints contribute zero length and are skipped. A profile that
+        stalls at rest before the end returns ``completed=False`` immediately.
     """
     if len(points) < 2:
         raise ValueError("descent requires at least two waypoints")
@@ -169,36 +171,51 @@ def descent_simulation(
     for p, q in pairwise(points):
         run = math.hypot(q[0] - p[0], q[1] - p[1])
         segment_length = math.hypot(run, q[2] - p[2])
+        if segment_length <= 1e-12:
+            continue
         sin_theta = max((p[2] - q[2]) / segment_length, 0.0)  # downhill positive
-        cos_theta = run / segment_length if segment_length > 0 else 1.0
+        cos_theta = run / segment_length
         segments.append((segment_length, sin_theta, cos_theta))
 
     speed = max(float(start_speed), 0.0)
     s_pos = 0.0
     t = 0.0
+    time_budget = dt
     times: list[float] = [0.0]
     dists: list[float] = [0.0]
     speeds: list[float] = [speed]
     waypoint_speeds: list[float] = [speed]
     waypoint_index = 1  # next waypoint whose distance we need to capture
     steps = 0
+    completed = True
 
     for segment_length, sin_theta, cos_theta in segments:
         remaining = segment_length
-        while remaining > 1e-9 and steps < max_steps:
+        while remaining > 1e-9:
+            if steps >= max_steps:
+                completed = False
+                break
             a = G * sin_theta - friction * G * cos_theta - k * speed * speed
-            new_speed = speed + a * dt
-            new_speed = max(new_speed, 0.0)
-            # Advance the accumulated position and the segment remainder with
-            # the SAME step speed (the speed at the start of the step).
-            # Advancing them with different speeds let the reported distance
-            # drift from the true track length (~7 % overshoot on the
-            # canonical track).
-            s_pos += speed * dt
-            remaining -= speed * dt
-            t += dt
+            if speed <= 1e-12 and a <= 0.0:
+                completed = False
+                break
+            if speed > 0.0:
+                full_step_distance = speed * time_budget
+                step_time = (
+                    remaining / speed if full_step_distance > remaining else time_budget
+                )
+            else:
+                step_time = time_budget
+            advance = min(speed * step_time, remaining)
+            new_speed = max(speed + a * step_time, 0.0)
+            s_pos += advance
+            remaining -= advance
+            t += step_time
             speed = new_speed
             steps += 1
+            time_budget -= step_time
+            if time_budget <= 1e-9:
+                time_budget = dt
             times.append(round(t, 6))
             dists.append(round(s_pos, 4))
             speeds.append(round(speed, 6))
@@ -209,7 +226,7 @@ def descent_simulation(
             ):
                 waypoint_speeds.append(speed)
                 waypoint_index += 1
-        if steps >= max_steps:
+        if not completed:
             break
 
     # Ensure every waypoint got a speed (final waypoints may be reached exactly).
@@ -228,7 +245,7 @@ def descent_simulation(
         "max_speed_m_s": round(float(max_speed), 3),
         "final_speed_m_s": round(float(speed), 3),
         "waypoint_speeds": waypoint_speeds,
-        "completed": steps < max_steps,
+        "completed": completed,
     }
 
 

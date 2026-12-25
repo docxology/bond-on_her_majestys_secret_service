@@ -127,6 +127,37 @@ class TestRouteSafetyReport:
         assert report["unsafe_segments"] >= 1
         assert report["safe"] is False
 
+    def test_curvature_uses_each_segments_adjacent_predecessor(self) -> None:
+        points = [
+            _p(0, 0, 0),
+            _p(10, 0, 0),
+            _p(20, 0, 0),
+            _p(20, 10, 0),
+        ]
+        report = route_safety_report(points, max_curvature=0.10)
+        segments = report["segments"]
+        assert isinstance(segments, list)
+        assert segments[1]["curvature"] == pytest.approx(
+            track_curvature(points[1], points[2], points[3]), abs=1e-6
+        )
+        assert report["unsafe_segments"] >= 1
+        assert report["safe"] is False
+
+    def test_planner_reports_curvature_unsafe_route(self) -> None:
+        def barrier(easting: float, northing: float) -> float:
+            return 5000.0 if northing == 200.0 and easting < 500.0 else 100.0
+
+        route = plan_safe_route(
+            start=(0, 2),
+            goal=(4, 2),
+            max_slope=45.0,
+            max_curvature=0.001,
+            grid=6,
+            elevation_func=barrier,
+        )
+        assert route["found"] is True
+        assert route["safe"] is False
+
 
 # --------------------------------------------------------------------------- #
 # Planner

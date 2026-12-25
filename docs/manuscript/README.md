@@ -38,19 +38,29 @@ hand-authored. Run `scripts/z_generate_manuscript_variables.py` to hydrate.
 
 ## Render
 
-Render the hydrated sections to a PDF with Pandoc and XeLaTeX:
+From the repository root, generate the figures and hydrate the tokens before
+rendering the generated sections:
 
 ```bash
-cd docs/manuscript
-pandoc --standalone --fail-if-warnings --pdf-engine=xelatex \
-  --metadata-file=config.yaml \
-  --citeproc --bibliography=references.bib \
-  [0-9][0-9]_*.md -o working-draft.pdf
+uv run python scripts/04_execute.py
+uv run python scripts/z_generate_manuscript_variables.py
+(
+  cd output/manuscript
+  pandoc --standalone --fail-if-warnings --pdf-engine=xelatex \
+    --metadata-file=../../docs/manuscript/config.yaml \
+    --filter=pandoc-crossref --citeproc \
+    --bibliography=../../docs/manuscript/references.bib \
+    [0-9][0-9]_*.md -o working-draft.pdf
+)
 ```
 
-Prerequisites: Pandoc with `--citeproc`, a XeLaTeX installation, plus
-`config.yaml` and `references.bib` in this directory. Output:
-`docs/manuscript/working-draft.pdf`.
+The hydration step rewrites figure links from the source-tree path
+(`../../output/figures/...`) to the generated-tree path (`../figures/...`), so
+the images resolve from `output/manuscript/` in the render command above.
+
+Prerequisites: Pandoc with `--citeproc`, `pandoc-crossref`, a XeLaTeX
+installation, and the configured manuscript metadata and bibliography in
+`docs/manuscript/`. Output: `output/manuscript/working-draft.pdf`.
 
 ## Generated output and fixture roles
 
