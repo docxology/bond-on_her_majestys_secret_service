@@ -15,3 +15,5 @@ Agent-facing documentation for this BOND film package:
   see `manuscript/README.md` and `manuscript/MANUSCRIPT_STATUS.md`.
 
 [Package maintenance](package-maintenance.md) covers dependency and metadata checks.
+
+- [API reference](api/README.md) — generated package and mission-domain API index in [api/index.md](api/index.md).
