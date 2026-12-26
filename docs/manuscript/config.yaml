@@ -62,3 +62,11 @@ mission:
     stability: "C"
     valley_depth_m: 400.0
   isopleth_threshold_kg_m3: 1.0e-7
+
+files:
+  - "02_methodology.md"
+  - "02_methods.md"
+  - "04_discussion.md"
+  - "06_reproducibility.md"
+  - "07_scope_and_related_work.md"
+  - "99_references.md"

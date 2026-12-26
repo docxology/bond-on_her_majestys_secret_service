@@ -112,3 +112,8 @@ resolves it for coordinators. Gadgets (dispersion and puff models, the plume
 isopleth, the alpine planner, the descent simulator and bobsleigh audit, the
 cover risk scorer, and the timeline verifier) register into a `GadgetRegistry`
 on import.
+
+## Repository standard
+
+- Usage and distribution terms are recorded in the project license file; see [docs/repository-standard.md](docs/repository-standard.md).
+- Cite this repository using [CITATION.cff](CITATION.cff).
