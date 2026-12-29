@@ -6,6 +6,14 @@ All notable changes to `bond-on_her_majestys_secret_service` are documented here
 
 ## [Unreleased]
 
+### Fixed
+
+- Check selected risks, individual weights and the weight total before
+  computing a cover score.
+- List all nine manuscript sections in both configurations and remove the two
+  scaffold sections. The standalone check now recognizes declared tokens and
+  rejects unknown placeholders.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
