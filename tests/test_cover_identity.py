@@ -68,6 +68,31 @@ class TestCoverScore:
         with pytest.raises(ValueError):
             cover_score({"documentation": 0.1, "fake": 0.1})
 
+    @pytest.mark.parametrize(
+        "weight", [-1.0, float("nan"), float("inf"), -float("inf")]
+    )
+    def test_invalid_selected_weight(self, weight: float) -> None:
+        with pytest.raises(ValueError, match="weight.*documentation"):
+            cover_score(
+                {"documentation": 0.0, "linguistic_fit": 1.0},
+                {"documentation": weight, "linguistic_fit": 2.0},
+            )
+
+    @pytest.mark.parametrize("risk", [-0.1, 1.1, float("nan"), float("inf")])
+    def test_invalid_risk_even_with_zero_weight(self, risk: float) -> None:
+        with pytest.raises(ValueError, match="risk for 'a'"):
+            cover_score({"a": risk, "b": 1.0}, {"a": 0.0, "b": 1.0})
+
+    @pytest.mark.parametrize("weight", [0.0, 1e308])
+    def test_selected_total_must_be_positive_and_finite(self, weight: float) -> None:
+        with pytest.raises(ValueError, match="total"):
+            cover_score({"a": 0.5, "b": 1.0}, {"a": weight, "b": weight, "c": 1.0})
+
+    def test_zero_weight_and_unused_entries(self) -> None:
+        weights = {"a": 0.0, "b": 2.0, "unused": -1.0}
+        assert cover_score({"a": 0.0, "b": 1.0}, weights) == 1.0
+        assert cover_score({"a": 1.0, "b": 0.0}, weights) == 0.0
+
     def test_custom_weights(self) -> None:
         custom = {"documentation": 1.0, "linguistic_fit": 1.0}
         score = cover_score(

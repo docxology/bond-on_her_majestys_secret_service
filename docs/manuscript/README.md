@@ -18,8 +18,10 @@ Mission Software*.
 | [`07_scope_and_related_work.md`](07_scope_and_related_work.md) | Scope and related work |
 | [`99_references.md`](99_references.md) | References |
 
-The numbered sections above are token-hydrated and are the only files the live
-cross-reference gate scans.
+The `files` lists in `config.yaml` and `config.yaml.example` follow this order.
+Run `python .github/scripts/check_manuscript.py` from the repository root
+to check the section sources and their token names without running the model.
+The live cross-reference test checks those names against generated values.
 
 ## Sidecars
 

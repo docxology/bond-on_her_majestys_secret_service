@@ -23,6 +23,7 @@ coefficients — no random draws, no I/O.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Final
 
@@ -110,13 +111,15 @@ def cover_score(
 
     Args:
         profile: attribute name -> risk in ``[0, 1]``.
-        weights: attribute weights; defaults to :data:`BRAY_WEIGHTS`.
+        weights: finite, nonnegative weights for the selected attributes.
+            Defaults to :data:`BRAY_WEIGHTS`. Unused entries are ignored.
 
     Returns:
         The aggregate cover risk score in ``[0, 1]``.
 
     Raises:
-        ValueError: if the profile is empty or contains an unknown attribute.
+        ValueError: for an empty profile, unknown attribute, invalid risk or
+            weight, or a selected weight total that is not finite and positive.
     """
     if not profile:
         raise ValueError("cover profile must not be empty")
@@ -124,9 +127,14 @@ def cover_score(
     unknown = sorted(set(profile) - set(w))
     if unknown:
         raise ValueError(f"unknown profile attributes: {unknown}")
+    for name, risk in profile.items():
+        if not 0.0 <= risk <= 1.0:
+            raise ValueError(f"risk for {name!r} must be in [0, 1]")
+        if not math.isfinite(w[name]) or w[name] < 0.0:
+            raise ValueError(f"weight for {name!r} must be finite and nonnegative")
     total_w = sum(w[a] for a in profile)
-    if total_w <= 0:
-        raise ValueError("cover weights must be positive-definite on the profile")
+    if not math.isfinite(total_w) or total_w <= 0.0:
+        raise ValueError("selected weights must have a finite positive total")
     return sum(w[a] * profile[a] for a in profile) / total_w
 
 

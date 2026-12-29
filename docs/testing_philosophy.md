@@ -33,6 +33,9 @@ no mock framework anywhere. The approach:
 
 ## Manuscript gates
 
+* `test_manuscript_manifest.py` checks that both configurations list the
+  canonical sections in order and that the standalone source check rejects
+  unknown placeholders.
 * `test_manuscript_variables.py` — a **live cross-reference**: every
   `{{TOKEN}}` in `docs/manuscript/[0-9]*.md` must be produced by
   `generate_variables()`. Strict resolution forbids leftover `{{TOKEN}}`.
